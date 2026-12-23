@@ -61,7 +61,7 @@ window.__ModuleLoader__.load({
       accent: '#E47755',
       button: '#C85D3B',
     };
-    function ThemeSettings({ form }) {
+    function ThemeSettings({ form, ctx }) {
       const [draft, setDraft] = React.useState({});
       const [saved, setSaved] = React.useState(() => form.getSnapshot().value ?? {});
       const [status, setStatus] = React.useState('');
@@ -69,8 +69,12 @@ window.__ModuleLoader__.load({
       const shown = (field) => String(draft[field] ?? saved[field] ?? DEFAULTS[field] ?? '');
       const commit = async (field, v) => {
         const rev = form.getSnapshot().revision;
-        const ok = await form.mutate([{ op: 'set', path: [field], value: v }], rev);
-        setStatus(ok ? '已保存 saved' : '保存失败 save rejected');
+        try {
+          const resp = await ctx.remote.settings.mutate(CONFIG_NS, [{ op: 'set', path: [field], value: v }], rev);
+          setStatus(JSON.stringify(resp).slice(0, 220));
+        } catch (e) {
+          setStatus('异常 error: ' + (e && e.message ? e.message : String(e)));
+        }
       };
       return h(
         'div',
@@ -115,7 +119,7 @@ window.__ModuleLoader__.load({
       ['button', '按钮色 button', 'text'],
     ];
     return {
-      inject: ['theme', 'configForms', 'slots'],
+      inject: ['theme', 'configForms', 'slots', 'remote', 'remote.settings'],
       apply(ctx, config) {
         const size = config.codeFontSize.get() ?? 14;
         const family = config.codeFontFamily.get() ?? "'JetBrains Mono', 'Cascadia Mono', Consolas, monospace";
@@ -145,7 +149,7 @@ window.__ModuleLoader__.load({
         const form = ctx.configForms.get(CONFIG_NS);
         ctx.effect(() => ctx.slots.inject('settings.section', () => ctx.slots.register({
           name: 'settings.section', id: 'locmodel-theme', order: 90, label: 'LocModel theme',
-        }, () => h(ThemeSettings, { form }))));
+        }, () => h(ThemeSettings, { form, ctx }))));
         return () => { style.remove(); shikiStyle.remove(); };
       },
     };
