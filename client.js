@@ -153,10 +153,10 @@ window.__ModuleLoader__.load({
           // 字体 token 不在主题注册表里，覆盖层会丢，故直接写 :root。
           fontStyle.textContent = [
             ':root {',
-            `  --dsh-code-font-size: ${size}px;`,
-            `  --ds-font-family-code: ${family};`,
-            `  --dsw-font-markdown-code-block: ${size}px / 1.7 ${family};`,
-            '  --dsw-font-markdown-code-block-line-height: 1.7;',
+            `  --dsh-code-font-size: ${size}px !important;`,
+            `  --ds-font-family-code: ${family} !important;`,
+            `  --dsw-font-markdown-code-block: ${size}px / 1.7 ${family} !important;`,
+            '  --dsw-font-markdown-code-block-line-height: 1.7 !important;',
             '}',
           ].join('\n');
         };
