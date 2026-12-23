@@ -29,4 +29,4 @@ for (const fn of listeners) fn();
 for (const fn of effects) fn();
 const size2 = tokenCalls.at(-1)['--dsw-font-markdown-code-block-font-size'].light;
 const btn2 = styles[0].textContent;
-console.log(JSON.stringify({ size1, size2, btn1HasOld: btn1.includes('#C85D3B'), btn2HasNew: btn2.includes('#123456'), tokenCalls: tokenCalls.length, listeners: listeners.length }));
+console.log(JSON.stringify({ size1, size2, btn1HasOld: btn1.includes('#C85D3B'), btn2HasNew: btn2.includes('#123456'), font2HasNew: styles[1].textContent.includes('20px'), tokenCalls: tokenCalls.length, listeners: listeners.length }));

@@ -65,11 +65,11 @@ window.__ModuleLoader__.load({
       const [draft, setDraft] = React.useState({});
       const [saved, setSaved] = React.useState(() => form.getSnapshot().value ?? {});
       const [status, setStatus] = React.useState('');
-      React.useEffect(() => form.subscribe(() => { setDraft({}); setSaved(form.getSnapshot().value ?? {}); }), [form]);
+      React.useEffect(() => form.subscribe(() => setSaved(form.getSnapshot().value ?? {})), [form]);
       const shown = (field) => String(draft[field] ?? saved[field] ?? DEFAULTS[field] ?? '');
       const commit = async (field, v) => {
         try {
-          const resp = await ctx.remote.settings.mutate(CONFIG_NS, [{ op: 'set', path: [field], value: v }]);
+          const resp = await ctx.remote.settings.mutate(CONFIG_NS, [{ op: 'set', path: [field], value: v }], undefined);
           setStatus(resp.ok ? '已保存 saved' : '保存失败 save rejected');
         } catch (e) {
           setStatus('异常 error: ' + (e && e.message ? e.message : String(e)));
@@ -122,11 +122,14 @@ window.__ModuleLoader__.load({
       apply(ctx, config) {
         const style = document.createElement('style');
         style.dataset.themeSource = SOURCE;
+        const fontStyle = document.createElement('style');
+        fontStyle.dataset.themeSource = SOURCE + '/font';
         const shikiStyle = document.createElement('style');
         shikiStyle.dataset.themeSource = SOURCE + '/shiki';
         shikiStyle.textContent = SHIKI_CSS;
         document.head.appendChild(shikiStyle);
         document.head.appendChild(style);
+        document.head.appendChild(fontStyle);
         // 读取放在 effect 内：volatile 配置变更时 cordis 会重跑回调，主题随之更新。
         let disposeTokens = null;
         const applyTokens = () => {
@@ -146,6 +149,16 @@ window.__ModuleLoader__.load({
             `button.GRgSLq_primary { background: ${btn} !important; border-color: ${btn} !important; color: #fff !important; font-weight: 600; border-radius: 8px !important; }`,
             `button.GRgSLq_primary:hover:not(:disabled) { background: color-mix(in srgb, ${btn} 82%, #000) !important; }`,
           ].join('\n');
+          // 字体走 CSS 变量：基础表引用 --dsh-code-font-size / --ds-font-family-code，
+          // 字体 token 不在主题注册表里，覆盖层会丢，故直接写 :root。
+          fontStyle.textContent = [
+            ':root {',
+            `  --dsh-code-font-size: ${size}px;`,
+            `  --ds-font-family-code: ${family};`,
+            `  --dsw-font-markdown-code-block: ${size}px / 1.7 ${family};`,
+            '  --dsw-font-markdown-code-block-line-height: 1.7;',
+            '}',
+          ].join('\n');
         };
         ctx.effect(() => {
           applyTokens();
@@ -158,7 +171,7 @@ window.__ModuleLoader__.load({
         ctx.effect(() => ctx.slots.inject('settings.section', () => ctx.slots.register({
           name: 'settings.section', id: 'locmodel-theme', order: 90, label: 'LocModel theme',
         }, () => h(ThemeSettings, { form, ctx }))));
-        return () => { style.remove(); shikiStyle.remove(); };
+        return () => { style.remove(); shikiStyle.remove(); fontStyle.remove(); };
       },
     };
   },
