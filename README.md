@@ -31,6 +31,26 @@ DeepSeek Harness 的主题插件：把界面配色复刻为 [LocModel](https://l
 | 侧栏 | `#F0EEE6` | `#232220` | `--side` |
 | 发送按钮 | `#C85D3B`（悬停 `#A94E2F`） | 同左 | `--clay-btn` |
 
+## 重装恢复
+
+DSH 本体无需改动。重装系统/重装 DSH 后：
+
+1. 克隆本仓库，Plugins → Add plugin 选本目录（或 `install_bundle` 指本目录）。
+2. 在 profile 的 `cordis.patch.yml`（`<用户>/.dsh/profiles/<profile>/`）补回配置：
+
+```yaml
+# 主题行（可选，覆盖默认值）
+- id: dsh-theme-locmodel
+  name: "@local/dsh-theme-locmodel"
+  config:
+    codeFontSize: 14
+# llm-pi-ai 行 providers 下的模型条目（自定义路由需声明，否则截图/读图与推理档不可用）
+#   models:
+#     - id: <你的模型id>
+#       input: [text, image]
+#       reasoningEfforts: { low: low, medium: medium, high: high }
+```
+
 ## 可调参数
 
 插件声明了 Config，在 Plugin Manager / 设置里改本插件配置即生效：
