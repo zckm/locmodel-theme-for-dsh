@@ -55,6 +55,12 @@ window.__ModuleLoader__.load({
       '  --shiki-token-link: #61AFEF;',
       '}',
     ].join('\n');
+    const DEFAULTS = {
+      codeFontSize: 14,
+      codeFontFamily: "'JetBrains Mono', 'Cascadia Mono', Consolas, monospace",
+      accent: '#E47755',
+      button: '#C85D3B',
+    };
     function ThemeSettings({ form }) {
       const [value, setValue] = React.useState(() => form.getSnapshot().value ?? {});
       React.useEffect(() => form.subscribe(() => setValue(form.getSnapshot().value ?? {})), [form]);
@@ -68,13 +74,22 @@ window.__ModuleLoader__.load({
             label,
             h('input', {
               type,
-              value: String(value[field] ?? ''),
+              value: String(value[field] ?? DEFAULTS[field] ?? ''),
               onChange: (e) => {
                 const v = e.target.value;
                 form.set(field, type === 'number' ? Number(v) : v);
               },
             }),
           ),
+        ),
+        h(
+          'button',
+          {
+            type: 'button',
+            style: { alignSelf: 'flex-start', fontSize: 12 },
+            onClick: () => { for (const [field] of FIELDS) form.unset(field); },
+          },
+          '重置为默认 Reset',
         ),
       );
     }
