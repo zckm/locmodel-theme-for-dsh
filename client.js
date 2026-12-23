@@ -86,7 +86,7 @@ window.__ModuleLoader__.load({
       ['button', '按钮色 button', 'text'],
     ];
     return {
-      inject: ['theme', 'configForms'],
+      inject: ['theme', 'configForms', 'slots'],
       apply(ctx, config) {
         const size = config.codeFontSize.get() ?? 14;
         const family = config.codeFontFamily.get() ?? "'JetBrains Mono', 'Cascadia Mono', Consolas, monospace";
