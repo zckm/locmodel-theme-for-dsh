@@ -31,6 +31,16 @@ DeepSeek Harness 的主题插件：把界面配色复刻为 [LocModel](https://l
 | 侧栏 | `#F0EEE6` | `#232220` | `--side` |
 | 发送按钮 | `#C85D3B`（悬停 `#A94E2F`） | 同左 | `--clay-btn` |
 
+## 可调参数
+
+插件声明了 Config，在 Plugin Manager / 设置里改本插件配置即生效：
+
+| 参数 | 范围 / 默认 | 作用 |
+| --- | --- | --- |
+| `codeFontSize` | 10–24，默认 14 | 代码块字号（px） |
+| `accent` | 颜色，默认 `#E47755` | 品牌强调色（`--dsw-alias-brand-primary`） |
+| `button` | 颜色，默认 `#C85D3B` | 发送按钮底色；悬停自动压暗 18% |
+
 ## 安装
 
 - DSH 界面：**Plugins → Add plugin**，选本目录。
