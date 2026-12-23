@@ -19,6 +19,10 @@ window.__ModuleLoader__.load({
       '--dsw-alias-state-success-primary': { light: '#3E7A5F', dark: '#84C9A6' },
       '--dsw-alias-state-warn-primary': { light: '#9A6A2A', dark: '#E3AD62' },
       '--dsw-specific-sidebar-fill': { light: '#F0EEE6', dark: '#232220' },
+      // 代码块字号对齐 LocModel .code pre：13px / 行高 1.7（浅色深色同值）。
+      '--dsw-font-markdown-code-block': { light: '13px / 1.7 var(--ds-font-family-code)', dark: '13px / 1.7 var(--ds-font-family-code)' },
+      '--dsw-font-markdown-code-block-font-size': { light: '13px', dark: '13px' },
+      '--dsw-font-markdown-code-block-line-height': { light: '1.7', dark: '1.7' },
     };
     return {
       inject: ['theme'],
