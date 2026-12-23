@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "LocModel 暖色主题",
+    "description": "把 DeepSeek Harness 换成 LocModel 的 Claude 暖色调色板：暖纸色背景、陶土色强调 #E47755，浅色与深色 token 逐一对应 LocModel 原值。",
+    "detail": "docs/DETAIL.md"
+  }
+}

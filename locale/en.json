@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "LocModel warm theme",
+    "description": "Recolors DeepSeek Harness with LocModel's Claude-warm palette: warm paper backgrounds, clay accent #E47755, and matching light and dark values for every theme token.",
+    "detail": "docs/DETAIL.md"
+  }
+}

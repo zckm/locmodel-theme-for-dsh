@@ -1,0 +1,40 @@
+// LocModel「Claude 暖色」主题：调色板逐字取自 LocModel 内嵌 styles.css
+// （:root 与 :root[data-theme="dark"] 两块），叠加为 DSH 主题 token 层。
+window.__ModuleLoader__.load({
+  id: '@local/dsh-theme-locmodel',
+  factory(require) {
+    const SOURCE = '@local/dsh-theme-locmodel';
+    const TOKENS = {
+      '--dsw-alias-bg-base': { light: '#FAF9F5', dark: '#1C1B19' },
+      '--dsw-alias-bg-layer-1': { light: '#FFFFFF', dark: '#292825' },
+      '--dsw-alias-bg-layer-2': { light: '#F5F3EE', dark: '#22211F' },
+      '--dsw-alias-bg-overlay': { light: 'rgba(250, 249, 245, .82)', dark: 'rgba(28, 27, 25, .85)' },
+      '--dsw-alias-border-l1': { light: '#EAE5DC', dark: '#393733' },
+      '--dsw-alias-border-l2': { light: '#D9D5C8', dark: '#4B4843' },
+      '--dsw-alias-brand-primary': { light: '#E47755', dark: '#E47755' },
+      '--dsw-alias-label-primary': { light: '#333333', dark: '#ECEAE4' },
+      '--dsw-alias-label-secondary': { light: '#5E5D59', dark: '#BEBAB1' },
+      '--dsw-alias-state-error-primary': { light: '#A3352B', dark: '#F29185' },
+      '--dsw-alias-state-idle-primary': { light: '#858078', dark: '#918C83' },
+      '--dsw-alias-state-success-primary': { light: '#3E7A5F', dark: '#84C9A6' },
+      '--dsw-alias-state-warn-primary': { light: '#9A6A2A', dark: '#E3AD62' },
+      '--dsw-specific-sidebar-fill': { light: '#F0EEE6', dark: '#232220' },
+    };
+    return {
+      inject: ['theme'],
+      apply(ctx) {
+        ctx.effect(() => ctx.theme.overrideTokens(SOURCE, TOKENS));
+        // 发送按钮：LocModel .btn.primary 的式样（陶土色底、白字、8px 圆角、悬停 #A94E2F）。
+        // 类名 GRgSLq_primary 是 InputBar CSS module 的本构建哈希。
+        const style = document.createElement('style');
+        style.dataset.themeSource = SOURCE;
+        style.textContent = [
+          'button.GRgSLq_primary { background: #C85D3B !important; border-color: #C85D3B !important; color: #fff !important; font-weight: 600; border-radius: 8px !important; }',
+          'button.GRgSLq_primary:hover:not(:disabled) { background: #A94E2F !important; }',
+        ].join('\n');
+        document.head.appendChild(style);
+        return () => style.remove();
+      },
+    };
+  },
+});
