@@ -120,8 +120,6 @@ window.__ModuleLoader__.load({
     return {
       inject: ['theme', 'configForms', 'slots', 'remote', 'remote.settings'],
       apply(ctx, config) {
-        try { fetch('http://127.0.0.1:45678', { method: 'POST', body: JSON.stringify({ boot: Date.now() }) }).catch(() => {}); } catch {}
-        setTimeout(() => { try { applyTokens(); } catch {} }, 4000);
         const style = document.createElement('style');
         style.dataset.themeSource = SOURCE;
         const fontStyle = document.createElement('style');
@@ -163,21 +161,6 @@ window.__ModuleLoader__.load({
             // 稳定类名直压：代码块 pre 的字体不再依赖组件内部 token 链。
             '.md-code-block pre, .md-code-block pre code { font: var(--dsw-font-markdown-code-block) !important; }',
           ].join('\n');
-          try {
-            const pre = document.querySelector('.md-code-block pre') || document.querySelector('pre');
-            const cs = pre ? getComputedStyle(pre) : null;
-            const rs = getComputedStyle(document.documentElement);
-            fetch('http://127.0.0.1:45678', {
-              method: 'POST',
-              body: JSON.stringify({
-                at: Date.now(),
-                preFont: cs && cs.fontFamily,
-                preSize: cs && cs.fontSize,
-                rootVar: rs.getPropertyValue('--dsw-font-markdown-code-block'),
-                rootCodeVar: rs.getPropertyValue('--ds-font-family-code'),
-              }),
-            }).catch(() => {});
-          } catch {}
         };
         ctx.effect(() => {
           applyTokens();
