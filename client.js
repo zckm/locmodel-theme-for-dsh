@@ -21,7 +21,6 @@ window.__ModuleLoader__.load({
       '--dsw-specific-sidebar-fill': { light: '#F0EEE6', dark: '#232220' },
       // 代码块字号对齐 LocModel .code pre 的 13px，默认上调到 14px（可配置）。
       '--dsw-font-markdown-code-block-line-height': { light: '1.7', dark: '1.7' },
-      '--dsw-font-markdown-code-block-font-family': { light: "'JetBrains Mono', 'Cascadia Mono', Consolas, monospace", dark: "'JetBrains Mono', 'Cascadia Mono', Consolas, monospace" },
       // 代码块底色/标题栏：LocModel --code-bg 与 .code-bar 的深底。
       '--dsw-alias-markdown-code-block': { light: '#1E2128', dark: '#151619' },
       '--dsw-alias-markdown-code-block-banner': { light: '#1B1E25', dark: '#1B1E25' },
@@ -58,13 +57,15 @@ window.__ModuleLoader__.load({
       inject: ['theme'],
       apply(ctx, config) {
         const size = config.codeFontSize.get() ?? 14;
+        const family = config.codeFontFamily.get() ?? "'JetBrains Mono', 'Cascadia Mono', Consolas, monospace";
         const accent = config.accent.get() ?? '#E47755';
         const btn = config.button.get() ?? '#C85D3B';
         const tokens = {
           ...TOKENS,
           '--dsw-alias-brand-primary': { light: accent, dark: accent },
-          '--dsw-font-markdown-code-block': { light: `${size}px / 1.7 var(--ds-font-family-code)`, dark: `${size}px / 1.7 var(--ds-font-family-code)` },
+          '--dsw-font-markdown-code-block': { light: `${size}px / 1.7 ${family}`, dark: `${size}px / 1.7 ${family}` },
           '--dsw-font-markdown-code-block-font-size': { light: `${size}px`, dark: `${size}px` },
+          '--dsw-font-markdown-code-block-font-family': { light: family, dark: family },
         };
         ctx.effect(() => ctx.theme.overrideTokens(SOURCE, tokens));
         const shikiStyle = document.createElement('style');

@@ -38,6 +38,7 @@ DeepSeek Harness 的主题插件：把界面配色复刻为 [LocModel](https://l
 | 参数 | 范围 / 默认 | 作用 |
 | --- | --- | --- |
 | `codeFontSize` | 10–24，默认 14 | 代码块字号（px） |
+| `codeFontFamily` | `'JetBrains Mono', 'Cascadia Mono', Consolas, monospace` | 代码块字体族 |
 | `accent` | 颜色，默认 `#E47755` | 品牌强调色（`--dsw-alias-brand-primary`） |
 | `button` | 颜色，默认 `#C85D3B` | 发送按钮底色；悬停自动压暗 18% |
 
