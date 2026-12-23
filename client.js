@@ -21,6 +21,8 @@ window.__ModuleLoader__.load({
       '--dsw-alias-state-success-primary': { light: '#3E7A5F', dark: '#84C9A6' },
       '--dsw-alias-state-warn-primary': { light: '#9A6A2A', dark: '#E3AD62' },
       '--dsw-specific-sidebar-fill': { light: '#F0EEE6', dark: '#232220' },
+      // 用户消息气泡：LocModel .m-user 用 --side 同值。
+      '--dsw-specific-bubble': { light: '#F0EEE6', dark: '#232220' },
       // 代码块字号对齐 LocModel .code pre 的 13px，默认上调到 14px（可配置）。
       '--dsw-font-markdown-code-block-line-height': { light: '1.7', dark: '1.7' },
       // 代码块底色/标题栏：LocModel --code-bg 与 .code-bar 的深底。
