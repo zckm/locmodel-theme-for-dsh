@@ -64,8 +64,14 @@ window.__ModuleLoader__.load({
     function ThemeSettings({ form }) {
       const [draft, setDraft] = React.useState({});
       const [saved, setSaved] = React.useState(() => form.getSnapshot().value ?? {});
+      const [status, setStatus] = React.useState('');
       React.useEffect(() => form.subscribe(() => { setDraft({}); setSaved(form.getSnapshot().value ?? {}); }), [form]);
       const shown = (field) => String(draft[field] ?? saved[field] ?? DEFAULTS[field] ?? '');
+      const commit = async (field, v) => {
+        const rev = form.getSnapshot().revision;
+        const ok = await form.mutate([{ op: 'set', path: [field], value: v }], rev);
+        setStatus(ok ? '已保存 saved' : '保存失败 save rejected');
+      };
       return h(
         'div',
         { style: { display: 'flex', flexDirection: 'column', gap: 10, padding: '4px 0' } },
@@ -80,10 +86,15 @@ window.__ModuleLoader__.load({
               onChange: (e) => {
                 const v = e.target.value;
                 setDraft((d) => ({ ...d, [field]: v }));
-                form.set(field, type === 'number' ? Number(v) : v);
+                commit(field, type === 'number' ? Number(v) : v);
               },
             }),
           ),
+        ),
+        h(
+          'div',
+          { style: { fontSize: 12, opacity: 0.8 } },
+          status,
         ),
         h(
           'button',
