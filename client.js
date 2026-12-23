@@ -68,9 +68,8 @@ window.__ModuleLoader__.load({
       React.useEffect(() => form.subscribe(() => { setDraft({}); setSaved(form.getSnapshot().value ?? {}); }), [form]);
       const shown = (field) => String(draft[field] ?? saved[field] ?? DEFAULTS[field] ?? '');
       const commit = async (field, v) => {
-        const rev = form.getSnapshot().revision;
         try {
-          const resp = await ctx.remote.settings.mutate(CONFIG_NS, [{ op: 'set', path: [field], value: v }], rev);
+          const resp = await ctx.remote.settings.mutate(CONFIG_NS, [{ op: 'set', path: [field], value: v }]);
           setStatus(resp.ok ? '已保存 saved' : '保存失败 save rejected');
         } catch (e) {
           setStatus('异常 error: ' + (e && e.message ? e.message : String(e)));
@@ -129,12 +128,14 @@ window.__ModuleLoader__.load({
         document.head.appendChild(shikiStyle);
         document.head.appendChild(style);
         // 读取放在 effect 内：volatile 配置变更时 cordis 会重跑回调，主题随之更新。
-        ctx.effect(() => {
+        let disposeTokens = null;
+        const applyTokens = () => {
           const size = config.codeFontSize.get() ?? DEFAULTS.codeFontSize;
           const family = config.codeFontFamily.get() ?? DEFAULTS.codeFontFamily;
           const accent = config.accent.get() ?? DEFAULTS.accent;
           const btn = config.button.get() ?? DEFAULTS.button;
-          const dispose = ctx.theme.overrideTokens(SOURCE, {
+          if (disposeTokens) disposeTokens();
+          disposeTokens = ctx.theme.overrideTokens(SOURCE, {
             ...TOKENS,
             '--dsw-alias-brand-primary': { light: accent, dark: accent },
             '--dsw-font-markdown-code-block': { light: `${size}px / 1.7 ${family}`, dark: `${size}px / 1.7 ${family}` },
@@ -145,10 +146,15 @@ window.__ModuleLoader__.load({
             `button.GRgSLq_primary { background: ${btn} !important; border-color: ${btn} !important; color: #fff !important; font-weight: 600; border-radius: 8px !important; }`,
             `button.GRgSLq_primary:hover:not(:disabled) { background: color-mix(in srgb, ${btn} 82%, #000) !important; }`,
           ].join('\n');
-          return dispose;
+        };
+        ctx.effect(() => {
+          applyTokens();
+          return () => { if (disposeTokens) disposeTokens(); };
         });
         // 设置面板：settings.section 槽里自绘表单，经 configForms 读写本插件配置。
         const form = ctx.configForms.get(CONFIG_NS);
+        // 保存成功（镜像更新）时主动重刷，不依赖 cordis 是否重跑 effect。
+        ctx.effect(() => form.subscribe(() => applyTokens()));
         ctx.effect(() => ctx.slots.inject('settings.section', () => ctx.slots.register({
           name: 'settings.section', id: 'locmodel-theme', order: 90, label: 'LocModel theme',
         }, () => h(ThemeSettings, { form, ctx }))));
