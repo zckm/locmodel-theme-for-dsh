@@ -19,36 +19,51 @@ window.__ModuleLoader__.load({
       '--dsw-alias-state-success-primary': { light: '#3E7A5F', dark: '#84C9A6' },
       '--dsw-alias-state-warn-primary': { light: '#9A6A2A', dark: '#E3AD62' },
       '--dsw-specific-sidebar-fill': { light: '#F0EEE6', dark: '#232220' },
-      // 代码块字号对齐 LocModel .code pre：13px / 行高 1.7（浅色深色同值）。
-      '--dsw-font-markdown-code-block': { light: '13px / 1.7 var(--ds-font-family-code)', dark: '13px / 1.7 var(--ds-font-family-code)' },
-      '--dsw-font-markdown-code-block-font-size': { light: '13px', dark: '13px' },
+      // 代码块字号：LocModel 原值 13px，用户觉得偏小，上调到 14px（行高 1.7 不变）。
+      '--dsw-font-markdown-code-block': { light: '14px / 1.7 var(--ds-font-family-code)', dark: '14px / 1.7 var(--ds-font-family-code)' },
+      '--dsw-font-markdown-code-block-font-size': { light: '14px', dark: '14px' },
       '--dsw-font-markdown-code-block-line-height': { light: '1.7', dark: '1.7' },
       '--dsw-font-markdown-code-block-font-family': { light: "'JetBrains Mono', 'Cascadia Mono', Consolas, monospace", dark: "'JetBrains Mono', 'Cascadia Mono', Consolas, monospace" },
       // 代码块底色/标题栏：LocModel --code-bg 与 .code-bar 的深底。
       '--dsw-alias-markdown-code-block': { light: '#1E2128', dark: '#151619' },
       '--dsw-alias-markdown-code-block-banner': { light: '#1B1E25', dark: '#1B1E25' },
     };
-    // 语法高亮：shiki.css 在 :root 定义 --shiki-token-*，同层覆盖对齐 One Dark 系配色。
-    const SHIKI = {
-      '--shiki-foreground': '#ABB2BF',
-      '--shiki-token-keyword': '#C678DD',
-      '--shiki-token-string': '#98C379',
-      '--shiki-token-constant': '#D19A66',
-      '--shiki-token-comment': '#7F8696',
-      '--shiki-token-function': '#61AFEF',
-      '--shiki-token-type': '#E5C07B',
-      '--shiki-token-variable': '#E06C75',
-      '--shiki-token-builtin': '#56B6C2',
-    };
+    // 语法高亮：shiki.css 用 :root / body[data-ds-dark-theme] 上的 --shiki-* 变量；
+    // 这里按同一条级联路径注入 One Dark 系取值（后注入者胜），不走哈希选择器。
+    const SHIKI_CSS = [
+      ':root {',
+      '  --shiki-foreground: #ABB2BF;',
+      '  --shiki-token-constant: #D19A66;',
+      '  --shiki-token-string: #98C379;',
+      '  --shiki-token-comment: #7F8696;',
+      '  --shiki-token-keyword: #C678DD;',
+      '  --shiki-token-parameter: #D19A66;',
+      '  --shiki-token-function: #61AFEF;',
+      '  --shiki-token-string-expression: #98C379;',
+      '  --shiki-token-punctuation: #7F8696;',
+      '  --shiki-token-link: #61AFEF;',
+      '}',
+      'body[data-ds-dark-theme] {',
+      '  --shiki-foreground: #ABB2BF;',
+      '  --shiki-token-constant: #D19A66;',
+      '  --shiki-token-string: #98C379;',
+      '  --shiki-token-comment: #7F8696;',
+      '  --shiki-token-keyword: #C678DD;',
+      '  --shiki-token-parameter: #D19A66;',
+      '  --shiki-token-function: #61AFEF;',
+      '  --shiki-token-string-expression: #98C379;',
+      '  --shiki-token-punctuation: #7F8696;',
+      '  --shiki-token-link: #61AFEF;',
+      '}',
+    ].join('\n');
     return {
       inject: ['theme'],
       apply(ctx) {
         ctx.effect(() => ctx.theme.overrideTokens(SOURCE, TOKENS));
-        try {
-          ctx.effect(() => ctx.theme.overrideTokens(SOURCE + '/shiki', SHIKI));
-        } catch {
-          // 该 DSH 版本若不接受 shiki 变量名，则跳过语法色，颜色层不受影响。
-        }
+        const shikiStyle = document.createElement('style');
+        shikiStyle.dataset.themeSource = SOURCE + '/shiki';
+        shikiStyle.textContent = SHIKI_CSS;
+        document.head.appendChild(shikiStyle);
         // 发送按钮：LocModel .btn.primary 的式样（陶土色底、白字、8px 圆角、悬停 #A94E2F）。
         // 类名 GRgSLq_primary 是 InputBar CSS module 的本构建哈希。
         const style = document.createElement('style');
@@ -58,7 +73,7 @@ window.__ModuleLoader__.load({
           'button.GRgSLq_primary:hover:not(:disabled) { background: #A94E2F !important; }',
         ].join('\n');
         document.head.appendChild(style);
-        return () => style.remove();
+        return () => { style.remove(); shikiStyle.remove(); };
       },
     };
   },
