@@ -121,30 +121,32 @@ window.__ModuleLoader__.load({
     return {
       inject: ['theme', 'configForms', 'slots', 'remote', 'remote.settings'],
       apply(ctx, config) {
-        const size = config.codeFontSize.get() ?? 14;
-        const family = config.codeFontFamily.get() ?? "'JetBrains Mono', 'Cascadia Mono', Consolas, monospace";
-        const accent = config.accent.get() ?? '#E47755';
-        const btn = config.button.get() ?? '#C85D3B';
-        const tokens = {
-          ...TOKENS,
-          '--dsw-alias-brand-primary': { light: accent, dark: accent },
-          '--dsw-font-markdown-code-block': { light: `${size}px / 1.7 ${family}`, dark: `${size}px / 1.7 ${family}` },
-          '--dsw-font-markdown-code-block-font-size': { light: `${size}px`, dark: `${size}px` },
-          '--dsw-font-markdown-code-block-font-family': { light: family, dark: family },
-        };
-        ctx.effect(() => ctx.theme.overrideTokens(SOURCE, tokens));
+        const style = document.createElement('style');
+        style.dataset.themeSource = SOURCE;
         const shikiStyle = document.createElement('style');
         shikiStyle.dataset.themeSource = SOURCE + '/shiki';
         shikiStyle.textContent = SHIKI_CSS;
         document.head.appendChild(shikiStyle);
-        // 发送按钮：LocModel .btn.primary 的式样；颜色跟随配置，悬停用 color-mix 压暗。
-        const style = document.createElement('style');
-        style.dataset.themeSource = SOURCE;
-        style.textContent = [
-          `button.GRgSLq_primary { background: ${btn} !important; border-color: ${btn} !important; color: #fff !important; font-weight: 600; border-radius: 8px !important; }`,
-          `button.GRgSLq_primary:hover:not(:disabled) { background: color-mix(in srgb, ${btn} 82%, #000) !important; }`,
-        ].join('\n');
         document.head.appendChild(style);
+        // 读取放在 effect 内：volatile 配置变更时 cordis 会重跑回调，主题随之更新。
+        ctx.effect(() => {
+          const size = config.codeFontSize.get() ?? DEFAULTS.codeFontSize;
+          const family = config.codeFontFamily.get() ?? DEFAULTS.codeFontFamily;
+          const accent = config.accent.get() ?? DEFAULTS.accent;
+          const btn = config.button.get() ?? DEFAULTS.button;
+          const dispose = ctx.theme.overrideTokens(SOURCE, {
+            ...TOKENS,
+            '--dsw-alias-brand-primary': { light: accent, dark: accent },
+            '--dsw-font-markdown-code-block': { light: `${size}px / 1.7 ${family}`, dark: `${size}px / 1.7 ${family}` },
+            '--dsw-font-markdown-code-block-font-size': { light: `${size}px`, dark: `${size}px` },
+            '--dsw-font-markdown-code-block-font-family': { light: family, dark: family },
+          });
+          style.textContent = [
+            `button.GRgSLq_primary { background: ${btn} !important; border-color: ${btn} !important; color: #fff !important; font-weight: 600; border-radius: 8px !important; }`,
+            `button.GRgSLq_primary:hover:not(:disabled) { background: color-mix(in srgb, ${btn} 82%, #000) !important; }`,
+          ].join('\n');
+          return dispose;
+        });
         // 设置面板：settings.section 槽里自绘表单，经 configForms 读写本插件配置。
         const form = ctx.configForms.get(CONFIG_NS);
         ctx.effect(() => ctx.slots.inject('settings.section', () => ctx.slots.register({
