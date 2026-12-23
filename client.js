@@ -23,11 +23,32 @@ window.__ModuleLoader__.load({
       '--dsw-font-markdown-code-block': { light: '13px / 1.7 var(--ds-font-family-code)', dark: '13px / 1.7 var(--ds-font-family-code)' },
       '--dsw-font-markdown-code-block-font-size': { light: '13px', dark: '13px' },
       '--dsw-font-markdown-code-block-line-height': { light: '1.7', dark: '1.7' },
+      '--dsw-font-markdown-code-block-font-family': { light: "'JetBrains Mono', 'Cascadia Mono', Consolas, monospace", dark: "'JetBrains Mono', 'Cascadia Mono', Consolas, monospace" },
+      // 代码块底色/标题栏：LocModel --code-bg 与 .code-bar 的深底。
+      '--dsw-alias-markdown-code-block': { light: '#1E2128', dark: '#151619' },
+      '--dsw-alias-markdown-code-block-banner': { light: '#1B1E25', dark: '#1B1E25' },
+    };
+    // 语法高亮：shiki.css 在 :root 定义 --shiki-token-*，同层覆盖对齐 One Dark 系配色。
+    const SHIKI = {
+      '--shiki-foreground': '#ABB2BF',
+      '--shiki-token-keyword': '#C678DD',
+      '--shiki-token-string': '#98C379',
+      '--shiki-token-constant': '#D19A66',
+      '--shiki-token-comment': '#7F8696',
+      '--shiki-token-function': '#61AFEF',
+      '--shiki-token-type': '#E5C07B',
+      '--shiki-token-variable': '#E06C75',
+      '--shiki-token-builtin': '#56B6C2',
     };
     return {
       inject: ['theme'],
       apply(ctx) {
         ctx.effect(() => ctx.theme.overrideTokens(SOURCE, TOKENS));
+        try {
+          ctx.effect(() => ctx.theme.overrideTokens(SOURCE + '/shiki', SHIKI));
+        } catch {
+          // 该 DSH 版本若不接受 shiki 变量名，则跳过语法色，颜色层不受影响。
+        }
         // 发送按钮：LocModel .btn.primary 的式样（陶土色底、白字、8px 圆角、悬停 #A94E2F）。
         // 类名 GRgSLq_primary 是 InputBar CSS module 的本构建哈希。
         const style = document.createElement('style');
