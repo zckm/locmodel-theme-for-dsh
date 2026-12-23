@@ -71,7 +71,7 @@ window.__ModuleLoader__.load({
         const rev = form.getSnapshot().revision;
         try {
           const resp = await ctx.remote.settings.mutate(CONFIG_NS, [{ op: 'set', path: [field], value: v }], rev);
-          setStatus(JSON.stringify(resp).slice(0, 220));
+          setStatus(resp.ok ? '已保存 saved' : '保存失败 save rejected');
         } catch (e) {
           setStatus('异常 error: ' + (e && e.message ? e.message : String(e)));
         }
@@ -111,7 +111,7 @@ window.__ModuleLoader__.load({
         ),
       );
     }
-    const CONFIG_NS = 'include:dsh-theme-locmodel';
+    const CONFIG_NS = 'dsh-theme-locmodel';
     const FIELDS = [
       ['codeFontSize', '代码块字号 codeFontSize (px)', 'number'],
       ['codeFontFamily', '代码块字体 codeFontFamily', 'text'],
