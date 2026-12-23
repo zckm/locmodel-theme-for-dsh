@@ -4,6 +4,8 @@
 window.__ModuleLoader__.load({
   id: '@local/dsh-theme-locmodel',
   factory(require) {
+    const React = require('react');
+    const h = React.createElement;
     const SOURCE = '@local/dsh-theme-locmodel';
     const TOKENS = {
       '--dsw-alias-bg-base': { light: '#FAF9F5', dark: '#1C1B19' },
@@ -53,8 +55,38 @@ window.__ModuleLoader__.load({
       '  --shiki-token-link: #61AFEF;',
       '}',
     ].join('\n');
+    function ThemeSettings({ form }) {
+      const [value, setValue] = React.useState(() => form.getSnapshot().value ?? {});
+      React.useEffect(() => form.subscribe(() => setValue(form.getSnapshot().value ?? {})), [form]);
+      return h(
+        'div',
+        { style: { display: 'flex', flexDirection: 'column', gap: 10, padding: '4px 0' } },
+        ...FIELDS.map(([field, label, type]) =>
+          h(
+            'label',
+            { key: field, style: { display: 'flex', flexDirection: 'column', gap: 4, fontSize: 12 } },
+            label,
+            h('input', {
+              type,
+              value: String(value[field] ?? ''),
+              onChange: (e) => {
+                const v = e.target.value;
+                form.set(field, type === 'number' ? Number(v) : v);
+              },
+            }),
+          ),
+        ),
+      );
+    }
+    const CONFIG_NS = 'include:dsh-theme-locmodel';
+    const FIELDS = [
+      ['codeFontSize', '代码块字号 codeFontSize (px)', 'number'],
+      ['codeFontFamily', '代码块字体 codeFontFamily', 'text'],
+      ['accent', '品牌色 accent', 'text'],
+      ['button', '按钮色 button', 'text'],
+    ];
     return {
-      inject: ['theme'],
+      inject: ['theme', 'configForms'],
       apply(ctx, config) {
         const size = config.codeFontSize.get() ?? 14;
         const family = config.codeFontFamily.get() ?? "'JetBrains Mono', 'Cascadia Mono', Consolas, monospace";
@@ -80,6 +112,11 @@ window.__ModuleLoader__.load({
           `button.GRgSLq_primary:hover:not(:disabled) { background: color-mix(in srgb, ${btn} 82%, #000) !important; }`,
         ].join('\n');
         document.head.appendChild(style);
+        // 设置面板：settings.section 槽里自绘表单，经 configForms 读写本插件配置。
+        const form = ctx.configForms.get(CONFIG_NS);
+        ctx.effect(() => ctx.slots.inject('settings.section', () => ctx.slots.register({
+          name: 'settings.section', id: 'locmodel-theme', order: 90, label: 'LocModel theme',
+        }, () => h(ThemeSettings, { form }))));
         return () => { style.remove(); shikiStyle.remove(); };
       },
     };
